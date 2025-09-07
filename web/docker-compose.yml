@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ../ # The context is the root of the repo to access Gemfile etc.
+      dockerfile: web/backend/Dockerfile
+    container_name: imap-backup-api
+    volumes:
+      - imap_backup_config:/config
+    # Expose port 8000 for direct access if needed, but frontend will use internal network
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: imap-backup-frontend
+    ports:
+      - "8080:80" # Map host port 8080 to container port 80
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  imap_backup_config:
+    driver: local
